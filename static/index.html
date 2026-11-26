@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DataPilot AI · 数据分析智能体</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root{--bg:#f5f7fb;--card:#fff;--text:#172033;--muted:#758096;--line:#e7ebf2;--blue:#4868f5;--blue2:#edf1ff;--green:#138a62;--shadow:0 8px 28px #1c2a4a0a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:14px/1.55 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--text)}
+.app{min-height:100vh;display:grid;grid-template-columns:244px 1fr}.sidebar{background:#fff;border-right:1px solid var(--line);padding:25px 16px;display:flex;flex-direction:column;gap:24px}.brand{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:800;letter-spacing:-.5px}.logo{width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,#5474ff,#8a5cff);color:#fff;display:grid;place-items:center;font-weight:900}.navlabel{font-size:11px;color:#9aa3b4;font-weight:700;letter-spacing:1.2px;margin:8px 10px}.navitem{padding:10px 12px;border-radius:10px;color:#5d687d;display:flex;gap:11px;align-items:center;cursor:pointer;border:0;background:transparent;width:100%;font:inherit;text-align:left}.navitem:hover{background:#f6f7fb}.navitem.active{background:var(--blue2);color:var(--blue);font-weight:700}.sidebottom{margin-top:auto;background:#f7f8fc;border:1px solid var(--line);padding:13px;border-radius:12px;color:var(--muted);font-size:12px}
+main{min-width:0;padding:28px clamp(18px,4vw,56px);max-width:1500px;width:100%;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:28px}.eyebrow{color:var(--blue);font-weight:700;font-size:12px;letter-spacing:.5px}.h1{font-size:29px;letter-spacing:-1px;margin:5px 0 3px}.sub{color:var(--muted)}.status{border:1px solid var(--line);border-radius:999px;background:#fff;padding:8px 12px;color:var(--muted);font-size:12px}.status i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#e2a43b;margin-right:7px}.status.ready i{background:#16a36d}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:19px;min-width:0}.kpi-label{color:var(--muted);font-size:12px}.kpi-value{font-size:25px;font-weight:800;letter-spacing:-.7px;margin:8px 0 3px}.kpi-foot{font-size:11px;color:var(--muted)}.section{margin-top:22px}.sectionhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;gap:12px}.sectionhead h2{font-size:16px;margin:0}.tiny{color:var(--muted);font-size:12px}
+.workgrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(300px,.8fr);gap:16px}.uploadbox{border:1.5px dashed #cbd3e3;background:#fbfcff;border-radius:13px;padding:25px 16px;text-align:center;cursor:pointer;transition:.15s}.uploadbox:hover{border-color:var(--blue);background:#f7f8ff}.uploadicon{width:45px;height:45px;background:#eef1ff;border-radius:14px;display:grid;place-items:center;margin:0 auto 12px;font-size:21px}.uploadbox strong{display:block;font-size:14px}.uploadbox p{margin:5px 0 13px;color:var(--muted);font-size:12px}.btn{border:0;border-radius:9px;background:var(--blue);color:#fff;padding:10px 15px;font-weight:700;cursor:pointer}.btn:disabled{opacity:.45;cursor:not-allowed}.btn.secondary{background:#f0f2f7;color:#4b566c}.btn.small{padding:7px 10px;font-size:12px}.fileinput{display:none}.profile{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.mini{background:#f8f9fc;border:1px solid var(--line);border-radius:11px;padding:12px}.mini b{font-size:20px;display:block}.mini span{color:var(--muted);font-size:11px}.fieldlist{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.pill{font-size:11px;border:1px solid var(--line);border-radius:7px;padding:4px 7px;color:#667085;background:#fff}
+.chat{display:flex;flex-direction:column;min-height:430px}.chatbody{flex:1;min-height:230px;max-height:470px;overflow:auto;padding:2px 0 12px}.message{margin:12px 0;max-width:95%;white-space:pre-wrap;overflow-wrap:anywhere}.message.user{margin-left:auto;background:var(--blue);color:#fff;border-radius:14px 14px 3px 14px;padding:11px 14px;width:fit-content;max-width:85%}.message.assistant{background:#f7f8fc;border:1px solid var(--line);border-radius:3px 14px 14px 14px;padding:13px 15px}.message.assistant strong{font-weight:800}.message .muted{color:var(--muted);font-size:12px}.askrow{display:flex;gap:8px;border-top:1px solid var(--line);padding-top:13px}.askrow textarea{flex:1;resize:vertical;min-height:45px;max-height:130px;border:1px solid var(--line);border-radius:10px;padding:12px;font:inherit;outline:none}.askrow textarea:focus{border-color:#9baafa}.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}.chip{border:1px solid #dfe4ef;background:#fff;border-radius:8px;padding:7px 9px;font-size:11px;color:#566176;cursor:pointer}.chip:hover{border-color:var(--blue);color:var(--blue)}
+.tablewrap{overflow:auto;max-height:360px;border:1px solid var(--line);border-radius:10px}table{border-collapse:collapse;width:100%;font-size:12px;white-space:nowrap}th,td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left}th{background:#f8f9fc;color:#69758a;position:sticky;top:0}td{max-width:220px;overflow:hidden;text-overflow:ellipsis}.resultmeta{font-size:11px;color:var(--muted);margin-top:10px}.chartbox{height:280px;position:relative;margin-top:12px}.notice{padding:11px 13px;border-radius:10px;background:#fff7e7;color:#865b14;font-size:12px;margin:14px 0;border:1px solid #f6e4bd}.notice.good{background:#edf9f4;border-color:#c9efdf;color:#176b4e}.error{color:#b42318}.empty{padding:24px;text-align:center;color:var(--muted);font-size:12px}.footnote{font-size:11px;color:#9aa3b4;margin:18px 0 0}
+
+/* Regional business monitoring */
+.monitor-shell{display:grid;gap:16px}.monitor-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}.demo-badge{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border-radius:7px;background:#fff4df;border:1px solid #f5dfb2;color:#8a5c13;font-size:11px;font-weight:700}.monitor-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.monitor-controls select,.monitor-controls input{border:1px solid var(--line);background:#fff;border-radius:9px;padding:9px 10px;font:inherit;color:var(--text)}.monitor-tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:10px}.monitor-tab{border:1px solid transparent;background:transparent;color:#68748a;border-radius:9px;padding:9px 13px;font:inherit;cursor:pointer}.monitor-tab.active{background:var(--blue2);border-color:#dce3ff;color:var(--blue);font-weight:700}.monitor-kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}.monitor-kpi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0}.monitor-kpi .k-label{font-size:11px;color:var(--muted)}.monitor-kpi .k-value{font-size:23px;font-weight:800;letter-spacing:-.6px;margin:7px 0 4px}.delta{font-size:11px;color:var(--green)}.delta.down{color:#c2413b}.monitor-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(280px,.75fr);gap:16px}.monitor-chart{height:280px;position:relative;margin-top:12px}.monitor-insights{display:grid;gap:10px}.insight{border:1px solid var(--line);border-radius:12px;padding:13px;background:#fff}.insight-title{font-weight:750;margin-bottom:4px}.insight p{margin:0;color:#657087;font-size:12px}.monitor-table{max-height:390px}.monitor-table table{font-size:12px}.rank{display:inline-grid;place-items:center;width:22px;height:22px;background:#f1f3f8;border-radius:7px;font-weight:700;color:#59647a}.monitor-empty{padding:18px;text-align:center;color:var(--muted)}.monitor-foot{font-size:11px;color:#8a94a7;line-height:1.6}.monitor-status{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:6px}.monitor-status i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#e1a03b}.monitor-status.sim i{background:#e1a03b}.country-chips{display:flex;gap:6px;flex-wrap:wrap}.country-chip{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 10px;cursor:pointer;font:inherit;font-size:12px;color:#657087}.country-chip.active{border-color:#aab8ff;background:#f0f3ff;color:var(--blue);font-weight:700}
+@media(max-width:1100px){.monitor-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.monitor-grid{grid-template-columns:1fr}}
+@media(max-width:560px){.monitor-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.monitor-kpi .k-value{font-size:20px}.monitor-controls{width:100%}.monitor-controls select{flex:1;min-width:120px}.monitor-tabs{overflow:auto;flex-wrap:nowrap}.monitor-tab{white-space:nowrap}.monitor-head{display:block}.monitor-head .monitor-controls{margin-top:12px}}
+
+@media(max-width:1000px){.app{grid-template-columns:76px 1fr}.sidebar{padding:20px 10px;align-items:center}.brand span,.navlabel,.navitem span,.sidebottom{display:none}.navitem{font-size:19px;padding:12px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.workgrid{grid-template-columns:1fr}.h1{font-size:24px}}
+@media(max-width:560px){.app{display:block}.sidebar{display:none}main{padding:18px 13px}.top{align-items:flex-start;flex-direction:column}.grid{gap:8px}.card{padding:14px}.kpi-value{font-size:21px}.workgrid{gap:12px}.askrow{align-items:stretch}.askrow .btn{padding:8px}.sectionhead{align-items:flex-start;flex-direction:column}}
+
+.monitor-filterbar{display:flex;align-items:end;gap:12px;flex-wrap:wrap;padding:14px;background:#f8faff;border:1px solid var(--line);border-radius:12px;margin:14px 0}
+.filter-field{display:flex;flex-direction:column;gap:5px;min-width:135px}.filter-field label{font-size:11px;color:var(--muted);font-weight:700}
+.filter-field input,.filter-field select{border:1px solid #dbe1ed;border-radius:9px;background:#fff;padding:9px 10px;color:var(--text);font:inherit;min-height:38px}
+.monitor-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0}
+.monitor-kpi{background:#fff;border:1px solid var(--line);border-radius:13px;padding:16px;min-width:0}
+.monitor-kpi .label{font-size:12px;color:var(--muted)}.monitor-kpi .value{font-size:24px;font-weight:800;letter-spacing:-.5px;margin:7px 0 3px;overflow-wrap:anywhere}.monitor-kpi .foot{font-size:11px;color:var(--muted)}
+.monitor-insights{display:flex;flex-direction:column;gap:10px}.insight{padding:12px;border:1px solid var(--line);border-radius:11px;background:#fbfcff}.insight-title{font-weight:750;margin-bottom:4px}.insight p{margin:0;color:var(--muted);font-size:12px}
+.monitor-table table{width:100%;border-collapse:collapse;min-width:760px}.monitor-table th,.monitor-table td{padding:11px 12px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}.monitor-table th{background:#f8faff;color:var(--muted);font-size:11px}.monitor-table th:first-child,.monitor-table td:first-child{text-align:left}.monitor-empty{padding:22px;color:var(--muted);text-align:center}
+@media(max-width:900px){.monitor-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.monitor-grid{grid-template-columns:1fr}}
+@media(max-width:600px){.monitor-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.monitor-kpi .value{font-size:20px}.filter-field{flex:1;min-width:125px}}
+
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+ <div class="brand"><div class="logo">D</div><span>DataPilot AI</span></div>
+ <div><div class="navlabel">WORKSPACE</div><button class="navitem active" data-nav="workspace"><span>◫</span><span>数据工作台</span></button><button class="navitem" data-nav="chat"><span>✳</span><span>AI 数据分析</span></button><button class="navitem" data-nav="monitor"><span>▥</span><span>区域经营监控</span></button><button class="navitem" data-nav="report"><span>▤</span><span>分析报告</span></button></div>
+ <div><div class="navlabel">RESOURCES</div><button class="navitem" data-nav="source"><span>⌘</span><span>数据源</span></button><button class="navitem" data-nav="settings"><span>⚙</span><span>设置</span></button></div>
+ <div class="sidebottom">让数据分析更简单。<br>上传文件，直接提问。</div>
+</aside>
+<main>
+ <header class="top"><div><div class="eyebrow">AI-POWERED ANALYTICS</div><h1 class="h1">你的数据分析工作台</h1><div class="sub">上传数据，用自然语言发现趋势、问题与机会。</div></div><div id="apiStatus" class="status"><i></i>正在检查模型配置…</div></header>
+ <div id="notice"></div>
+ <section class="grid">
+  <div class="card"><div class="kpi-label">数据行数</div><div class="kpi-value" id="kRows">—</div><div class="kpi-foot">已载入的记录</div></div>
+  <div class="card"><div class="kpi-label">字段数量</div><div class="kpi-value" id="kCols">—</div><div class="kpi-foot">可用于分析的字段</div></div>
+  <div class="card"><div class="kpi-label">缺失单元格</div><div class="kpi-value" id="kMissing">—</div><div class="kpi-foot">需要留意的数据质量</div></div>
+  <div class="card"><div class="kpi-label">重复行</div><div class="kpi-value" id="kDup">—</div><div class="kpi-foot">完全重复的记录</div></div>
+ </section>
+ <section class="section workgrid">
+  <div class="card">
+   <div class="sectionhead"><h2>数据源</h2><div><button class="btn secondary small" id="removeDataset" disabled>移除数据</button> <span class="tiny" id="fileName">尚未上传文件</span></div></div>
+   <label class="uploadbox" for="fileInput"><div class="uploadicon">↥</div><strong>上传你的数据文件</strong><p>支持 CSV、XLSX、XLS，最大 20 MB</p><span class="btn">选择文件</span></label>
+   <input id="fileInput" class="fileinput" type="file" accept=".csv,.xls,.xlsx">
+   <div id="profileArea" class="section"><div class="empty">上传文件后，这里会显示数据概览和字段信息。</div></div>
+  </div>
+  <div class="card chat">
+   <div class="sectionhead"><h2>与数据对话</h2><div><button class="btn secondary small" id="clearChat">清空对话</button> <span class="tiny">自然语言分析</span></div></div>
+   <div id="chatBody" class="chatbody"><div class="message assistant">你好，我是 DataPilot AI。上传 CSV 或 Excel 后，可以直接问我：<br><br>• 哪个渠道的销售额最高？<br>• 各产品的平均评分是多少？<br>• 帮我检查数据质量。<br><br><span class="muted">分析结果会基于实际数据计算；模型 API 未配置时，不会假装完成 AI 分析。</span></div></div>
+   <div class="askrow"><textarea id="question" placeholder="例如：按渠道分组，计算销售额总和…" disabled></textarea><button id="askBtn" class="btn" disabled>分析 ↗</button></div>
+   <div class="chips"><button class="chip" data-q="帮我检查这份数据的质量">检查数据质量</button><button class="chip" data-q="请总结这份数据的主要特征">总结数据特征</button><button class="chip" data-q="比较各分类的数值表现，并指出最高和最低的类别">比较分类表现</button></div>
+  </div>
+ </section>
+ <section class="section card">
+  <div class="sectionhead"><h2>数据预览</h2><button class="btn secondary small" id="refreshSample" disabled>刷新预览</button></div>
+  <div id="sampleArea" class="empty">上传文件后显示前 50 行数据。</div>
+ </section>
+
+ <section class="section card monitor-shell" id="monitorSection" hidden>
+  <div class="monitor-head">
+   <div><div class="eyebrow">REGIONAL BUSINESS MONITOR</div><h2 style="font-size:22px;margin:5px 0">区域经营分析</h2><div class="sub">按时间、国家与注册渠道拆解首单及复购表现</div><div class="monitor-status sim" style="margin-top:8px"><i></i><span id="monitorUpdated">尚未加载真实数据</span></div></div>
+   <div class="monitor-controls"><label class="btn secondary small" for="monitorFile">上传 CSV / Excel</label><input id="monitorFile" type="file" accept=".xlsx,.xls,.csv" style="display:none"><button class="btn small" id="monitorConnect">连接已配置的数据集</button><button class="btn secondary small" id="monitorRefresh">↻ 刷新视图</button></div>
+  </div>
+  <div class="card" style="box-shadow:none;background:#fbfcff;padding:15px;margin:0 0 14px">
+   <div class="sectionhead" style="margin-bottom:8px"><h2 style="font-size:14px">数据源管理</h2><span class="tiny" id="monitorSourceBadge">尚未加载数据源</span></div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px"><span class="pill">当前可用：CSV / Excel</span><span class="pill">可配置接入：SQL 数据库 / 数据集</span><span class="pill">后续适配：BI 平台 API</span></div>
+   <div class="tiny">当前不会自动读取公司的 BI 系统。你可以先上传真实报表；后续在后端配置只读数据库连接后，点击“连接已配置的数据集”即可从数据集读取，不需要每次手动上传文件。数据库账号、连接串和 SQL 只放在后端 .env，不放到网页。</div>
+   <details style="margin-top:9px"><summary style="cursor:pointer;color:var(--blue);font-weight:700">查看后续数据集接入字段规范</summary><div class="tiny" style="margin-top:8px">SQL 查询需要返回以下字段：<code>date</code>、<code>country</code>、<code>channel</code>、<code>first_orders</code>、<code>orders_2_in_7d</code>、<code>orders_3_in_7d</code>、<code>orders_3_in_15d</code>。日期、国家、渠道为维度，其余为人数指标。若公司数据集字段不同，需要在后端做字段映射；BI API 则需按实际平台接口开发适配器。</div></details>
+  </div>
+  <div class="notice" style="margin:0 0 14px">分析只使用实际读取到的数据。当前数据集包含首单及复购人数，不包含 GMV、全部订单量、营销成本或 ROI，因此不会展示或推算这些缺失指标。</div>
+  <div class="monitor-filterbar">
+   <div class="filter-field"><label for="monitorStart">开始日期</label><input id="monitorStart" type="date"></div>
+   <div class="filter-field"><label for="monitorEnd">结束日期</label><input id="monitorEnd" type="date"></div>
+   <div class="filter-field"><label for="monitorCountry">国家</label><select id="monitorCountry"><option value="ALL">全部国家</option></select></div>
+   <div class="filter-field"><label for="monitorChannel">注册渠道</label><select id="monitorChannel"><option value="ALL">全部渠道</option></select></div>
+   <button class="btn small" id="monitorApply">应用筛选</button>
+  </div>
+  <div class="monitor-tabs" role="tablist"><button class="monitor-tab active" data-monitor-tab="overview">整体概览</button><button class="monitor-tab" data-monitor-tab="countries">国家分析</button><button class="monitor-tab" data-monitor-tab="channels">渠道分析</button><button class="monitor-tab" data-monitor-tab="countryChannels">国家 × 渠道</button><button class="monitor-tab" data-monitor-tab="trend">时间趋势</button></div>
+  <div class="monitor-kpis" id="monitorKpis"><div class="empty">加载真实数据源后展示指标。</div></div>
+  <div class="monitor-grid">
+   <div class="card"><div class="sectionhead"><h2 id="monitorChartTitle">指标表现</h2><span class="tiny" id="monitorChartHint">按所选日期区间汇总</span></div><div class="monitor-chart"><canvas id="monitorTrendChart"></canvas></div></div>
+   <div class="card"><div class="sectionhead"><h2>经营观察</h2><span class="tiny">基于当前筛选结果</span></div><div class="monitor-insights" id="monitorInsights"><div class="insight">上传数据后，系统将根据人数与转化率生成观察。</div></div></div>
+  </div>
+  <div class="card"><div class="sectionhead"><h2 id="monitorTableTitle">明细分析</h2><span class="tiny" id="monitorTableHint">等待数据</span></div><div class="tablewrap monitor-table" id="monitorTable"><div class="monitor-empty">请先上传真实数据，或连接已配置的数据集。</div></div></div>
+  <div class="monitor-foot">指标说明：7 日内 2 单率 = 7 日内 2 单人数 ÷ 首单人数；7 日内 3 单率 = 7 日内 3 单人数 ÷ 首单人数；15 日内 3 单率 = 15 日内 3 单人数 ÷ 首单人数。日期区间内按同一国家、渠道、日期汇总人数后再计算比例。请确认源报表中的观察窗口已成熟，避免将未满 7 天或 15 天的 cohort 与成熟 cohort 直接比较。</div>
+ </section>
+ <section class="section card" id="reportSection" hidden><div class="sectionhead"><h2>分析报告</h2><button class="btn small" id="downloadReport" disabled>下载报告</button></div><div id="reportContent" class="empty">上传数据并完成一次分析后，可以在这里生成报告。</div></section>
+ <section class="section card" id="settingsSection" hidden><div class="sectionhead"><h2>设置</h2></div><div id="settingsContent">正在读取配置…</div><p class="tiny">API Key 仅应保存在项目根目录的 .env 文件中，不要放在网页前端。</p><button class="btn secondary small" id="recheckApi">重新检查 API 状态</button></section>
+ <div class="footnote">DataPilot AI MVP · 数据暂存于当前服务进程内存中。不要上传敏感或受监管数据。请先阅读项目 README。</div>
+</main>
+</div>
+<script>
+let datasetId=null, chartInstance=null, modelConfigured=false, latestProfile=null, latestAnalysis=null;
+const $=id=>document.getElementById(id);
+function escapeHtml(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+async function api(url,opts={}){const r=await fetch(url,opts);let d={};try{d=await r.json()}catch(e){}if(!r.ok)throw new Error(d.detail||"请求失败");return d}
+async function init(){try{const h=await api("/api/health");modelConfigured=h.model_configured;$("apiStatus").className="status "+(modelConfigured?"ready":"");$("apiStatus").innerHTML="<i></i>"+(modelConfigured?"模型 API 已配置 · "+escapeHtml(h.model):"尚未配置模型 API");if(!modelConfigured)$("notice").innerHTML='<div class="notice">当前未检测到 API Key。上传和数据预览仍可用；自然语言 AI 分析需要在后端 .env 中配置模型 API。</div>';}catch(e){$("apiStatus").innerHTML='<i></i>后端连接失败';$("notice").innerHTML='<div class="notice">无法连接后端。请确认已启动 FastAPI 服务，并通过 http://127.0.0.1:8000 打开页面。</div>';}}
+function setProfile(p){latestProfile=p;$("kRows").textContent=p.rows.toLocaleString();$("kCols").textContent=p.columns;$("kMissing").textContent=Object.values(p.missing).reduce((a,b)=>a+b,0).toLocaleString();$("kDup").textContent=p.duplicate_rows.toLocaleString();
+$("profileArea").innerHTML='<div class="profile"><div class="mini"><b>'+p.rows.toLocaleString()+'</b><span>数据行数</span></div><div class="mini"><b>'+p.columns+'</b><span>字段数量</span></div><div class="mini"><b>'+Object.values(p.missing).reduce((a,b)=>a+b,0).toLocaleString()+'</b><span>缺失单元格</span></div><div class="mini"><b>'+p.duplicate_rows.toLocaleString()+'</b><span>重复行</span></div></div><div class="tiny" style="margin-top:14px">字段列表</div><div class="fieldlist">'+p.column_names.map(c=>'<span class="pill" title="'+escapeHtml(p.dtypes[c])+'">'+escapeHtml(c)+' · '+escapeHtml(p.dtypes[c])+'</span>').join("")+'</div>';
+$("question").disabled=false;$("askBtn").disabled=false;$("refreshSample").disabled=false;}
+function renderTable(columns,rows){if(!rows.length)return '<div class="empty">没有匹配的数据。</div>';return '<div class="tablewrap"><table><thead><tr>'+columns.map(c=>'<th>'+escapeHtml(c)+'</th>').join("")+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+columns.map(c=>'<td title="'+escapeHtml(row[c])+'">'+escapeHtml(row[c])+'</td>').join("")+'</tr>').join("")+'</tbody></table></div>';}
+async function loadSample(){if(!datasetId)return;const d=await api('/api/dataset/'+datasetId+'/sample?limit=50');$("sampleArea").innerHTML=renderTable(d.columns,d.rows);}
+$("fileInput").addEventListener("change",async e=>{const file=e.target.files[0];if(!file)return;$("fileName").textContent="正在读取…";try{const fd=new FormData();fd.append("file",file);const d=await api("/api/upload",{method:"POST",body:fd});datasetId=d.dataset_id;latestAnalysis=null;$("removeDataset").disabled=false;$("fileName").textContent=d.filename;setProfile(d.profile);updateReport();await loadSample();addMessage("assistant","文件已读取。现在可以用自然语言提问。"+(d.model_configured?" 模型 API 已配置，提问时会调用模型和分析工具。":" 当前尚未配置模型 API，AI 问答暂不可用。"));$("notice").innerHTML=d.model_configured?'<div class="notice good">文件上传成功。提问后，系统将调用模型与受控的数据分析工具。</div>':'<div class="notice">文件上传成功，但模型 API 未配置。请设置后端 .env 文件中的 OPENAI_API_KEY。</div>';}catch(err){$("fileName").textContent="上传失败";$("notice").innerHTML='<div class="notice error">'+escapeHtml(err.message)+'</div>';}});
+function addMessage(role,text,extra=null){const el=document.createElement("div");el.className="message "+role;el.textContent=text;if(extra){const meta=document.createElement("div");meta.className="resultmeta";meta.textContent=extra;el.appendChild(meta)}$("chatBody").appendChild(el);$("chatBody").scrollTop=$("chatBody").scrollHeight;return el;}
+function addChart(parent,chart){if(!chart||!Array.isArray(chart.data)||!chart.data.length)return;const wrap=document.createElement("div");wrap.className="chartbox";const canvas=document.createElement("canvas");wrap.appendChild(canvas);parent.appendChild(wrap);if(chartInstance)chartInstance.destroy();chartInstance=new Chart(canvas,{type:chart.type,data:{labels:chart.data.map(x=>x.x),datasets:[{label:chart.y||"数值",data:chart.data.map(x=>Number(x.y)||0),borderWidth:2,tension:.25}]},options:{responsive:true,maintainAspectRatio:false,plugins:{title:{display:true,text:chart.title||"分析图表"}},scales:{y:{beginAtZero:true}}}});}
+async function ask(){const q=$("question").value.trim();if(!q||!datasetId)return;addMessage("user",q);$("question").value="";$("askBtn").disabled=true;$("askBtn").textContent="分析中…";const waiting=addMessage("assistant","正在分析数据并调用可用工具…");try{const d=await api("/api/ask",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({dataset_id:datasetId,question:q})});waiting.textContent=d.answer;latestAnalysis=d;updateReport();const meta=d.mode==="llm_tool_calling"?"已调用真实模型与工具 · 工具调用次数："+d.tool_results.length:d.mode==="no_api_key"?"演示受限：未调用大模型":"分析完成";const m=document.createElement("div");m.className="resultmeta";m.textContent=meta;waiting.appendChild(m);if(d.tool_results?.length){const det=document.createElement("details");det.style.marginTop="10px";const sum=document.createElement("summary");sum.textContent="查看分析工具执行记录（"+d.tool_results.length+"）";det.appendChild(sum);const pre=document.createElement("pre");pre.style.whiteSpace="pre-wrap";pre.style.fontSize="11px";pre.style.overflowWrap="anywhere";pre.textContent=JSON.stringify(d.tool_results,null,2);det.appendChild(pre);waiting.appendChild(det)}addChart(waiting,d.chart);}catch(err){waiting.textContent="分析失败："+err.message;}finally{$("askBtn").disabled=false;$("askBtn").textContent="分析 ↗";$("chatBody").scrollTop=$("chatBody").scrollHeight;}}
+$("askBtn").addEventListener("click",ask);$("question").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();ask()}});$("refreshSample").addEventListener("click",()=>loadSample().catch(e=>$("sampleArea").textContent=e.message));document.querySelectorAll(".chip").forEach(b=>b.addEventListener("click",()=>{$("question").value=b.dataset.q;ask()}));
+function showPage(page){document.querySelectorAll("[data-nav]").forEach(b=>b.classList.toggle("active",b.dataset.nav===page));$("reportSection").hidden=page!=="report";$("settingsSection").hidden=page!=="settings";$("monitorSection").hidden=page!=="monitor";if(page==="workspace")window.scrollTo({top:0,behavior:"smooth"});if(page==="chat")$("chatBody").scrollIntoView({behavior:"smooth",block:"center"});if(page==="source")document.querySelector(".uploadbox").scrollIntoView({behavior:"smooth",block:"center"});if(page==="monitor"){$("monitorSection").scrollIntoView({behavior:"smooth",block:"start"});renderMonitor()}if(page==="report"){$("reportSection").scrollIntoView({behavior:"smooth",block:"start"});updateReport()}if(page==="settings"){$("settingsSection").scrollIntoView({behavior:"smooth",block:"start"});renderSettings()}}
+document.querySelectorAll("[data-nav]").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.nav)));
+function updateReport(){const content=$("reportContent"),btn=$("downloadReport");if(!latestProfile){content.textContent="请先上传数据文件。";btn.disabled=true;return}btn.disabled=false;const p=latestProfile;let text=`DataPilot AI 数据分析报告\n生成时间：${new Date().toLocaleString()}\n数据集：${$("fileName").textContent}\n\n一、数据概览\n行数：${p.rows}\n字段数：${p.columns}\n缺失单元格：${Object.values(p.missing).reduce((a,b)=>a+b,0)}\n重复行：${p.duplicate_rows}\n字段：${p.column_names.join(", ")}\n`;if(latestAnalysis)text+=`\n二、最近一次分析\n问题模式：${latestAnalysis.mode}\n分析结论：\n${latestAnalysis.answer}\n工具执行记录：\n${JSON.stringify(latestAnalysis.tool_results||[],null,2)}\n`;else text+="\n二、最近一次分析\n尚未完成 AI 分析。\n";content.style.whiteSpace="pre-wrap";content.textContent=text;return text}
+$("downloadReport").addEventListener("click",()=>{const text=updateReport();if(!text)return;const blob=new Blob([text],{type:"text/plain;charset=utf-8"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="DataPilot_AI_分析报告.txt";a.click();URL.revokeObjectURL(url)});
+function renderSettings(){$("settingsContent").innerHTML=`<p>模型连接状态：<strong>${modelConfigured?"已配置（页面检测到 API Key）":"未配置或未检测到 API Key"}</strong></p><p>模型名称：${escapeHtml($("apiStatus").textContent.replace(/^\s*/,""))}</p><p>修改模型配置：编辑项目根目录的 <code>.env</code> 文件，保存后重启后端服务。</p>`}
+$("recheckApi").addEventListener("click",async()=>{await init();renderSettings()});
+$("clearChat").addEventListener("click",()=>{if(!confirm("确定清空当前对话记录吗？此操作不会删除已上传的数据。"))return;$("chatBody").innerHTML="";addMessage("assistant",datasetId?"对话已清空。你可以继续针对当前数据提问。":"对话已清空。请先上传数据文件。")});
+$("removeDataset").addEventListener("click",async()=>{if(!confirm("确定从当前页面移除数据吗？"))return;const removedId=datasetId;try{await api("/api/dataset/"+removedId,{method:"DELETE"});}catch(err){$("notice").innerHTML='<div class="notice error">'+escapeHtml(err.message)+'</div>';return;}datasetId=null;latestProfile=null;latestAnalysis=null;$("fileInput").value="";$("fileName").textContent="尚未上传文件";$("removeDataset").disabled=true;$("question").value="";$("question").disabled=true;$("askBtn").disabled=true;$("refreshSample").disabled=true;["kRows","kCols","kMissing","kDup"].forEach(id=>$(id).textContent="—");$("profileArea").innerHTML='<div class="empty">上传文件后，这里会显示数据概览和字段信息。</div>';$("sampleArea").textContent="上传文件后显示前 50 行数据。";if(chartInstance){chartInstance.destroy();chartInstance=null}updateReport();addMessage("assistant","当前数据集已移除。请重新上传文件以继续分析。");});
+// Regional monitoring demo data. Replace this provider with a BI/database API when available.
+
+// Regional monitor: load and analyze uploaded source data; no synthetic values.
+let monitorTab = "overview";
+let monitorTrendChart = null;
+let monitorLoaded = false;
+let monitorAvailable = {countries: [], channels: []};
+const monitorFmt = n => Number(n || 0).toLocaleString("en-US", {maximumFractionDigits: 0});
+const monitorPct = n => n == null ? "—" : `${Number(n).toFixed(2)}%`;
+const monitorLabelCountry = code => ({AU:"AU · 澳大利亚",CA:"CA · 加拿大",EU:"EU · 欧洲",JP:"JP · 日本",NZ:"NZ · 新西兰",UK:"UK · 英国",US:"US · 美国"}[code] || code);
+
+function monitorSetOptions(id, values, labelFn, allLabel) {
+  const select = $(id), old = select.value || "ALL";
+  select.innerHTML = `<option value="ALL">${allLabel}</option>` + values.map(v => `<option value="${escapeHtml(v)}">${escapeHtml(labelFn ? labelFn(v) : v)}</option>`).join("");
+  select.value = values.includes(old) ? old : "ALL";
+}
+function monitorSelectedParams() {
+  const p = new URLSearchParams();
+  if ($("monitorStart").value) p.set("date_start", $("monitorStart").value);
+  if ($("monitorEnd").value) p.set("date_end", $("monitorEnd").value);
+  p.set("country", $("monitorCountry").value || "ALL");
+  p.set("channel", $("monitorChannel").value || "ALL");
+  return p.toString();
+}
+async function monitorUpload(file) {
+  const form = new FormData(); form.append("file", file);
+  $("monitorUpdated").textContent = "正在读取真实数据…";
+  try {
+    const info = await api("/api/monitor/upload", {method:"POST", body:form});
+    monitorLoaded = true;
+    monitorAvailable = {countries:info.countries || [], channels:info.channels || []};
+    $("monitorStart").min = info.date_min; $("monitorStart").max = info.date_max; $("monitorStart").value = info.date_min;
+    $("monitorEnd").min = info.date_min; $("monitorEnd").max = info.date_max; $("monitorEnd").value = info.date_max;
+    monitorSetOptions("monitorCountry", monitorAvailable.countries, monitorLabelCountry, "全部国家");
+    monitorSetOptions("monitorChannel", monitorAvailable.channels, null, "全部渠道");
+    $("monitorUpdated").textContent = `已载入真实数据：${info.filename} · ${info.date_min} 至 ${info.date_max} · ${info.rows} 个日期-国家-渠道组合`;
+    await renderMonitor();
+  } catch (e) {
+    monitorLoaded = false;
+    $("monitorUpdated").textContent = "数据读取失败";
+    $("monitorInsights").innerHTML = `<div class="insight"><div class="insight-title">无法读取文件</div><p>${escapeHtml(e.message)}</p></div>`;
+  }
+}
+function monitorKpis(t) {
+  const cards = [
+    ["首单人数", monitorFmt(t.first_orders), "所选日期、国家及渠道汇总"],
+    ["7 日内 2 单人数", monitorFmt(t.orders_2_in_7d), `占首单人数 ${monitorPct(t.rate_2_in_7d)}`],
+    ["7 日内 3 单人数", monitorFmt(t.orders_3_in_7d), `占首单人数 ${monitorPct(t.rate_3_in_7d)}`],
+    ["15 日内 3 单人数", monitorFmt(t.orders_3_in_15d), `占首单人数 ${monitorPct(t.rate_3_in_15d)}`]
+  ];
+  $("monitorKpis").innerHTML = cards.map(c => `<div class="monitor-kpi"><div class="label">${c[0]}</div><div class="value">${c[1]}</div><div class="foot">${c[2]}</div></div>`).join("");
+}
+function monitorInsights(data) {
+  const totals = data.totals || {};
+  const countries = (data.by_country || []).filter(r => r.first_orders > 0);
+  const channels = (data.by_channel || []).filter(r => r.first_orders > 0);
+  const countryTopVolume = [...countries].sort((a,b)=>b.first_orders-a.first_orders)[0];
+  const countryTopRate = [...countries].filter(r=>r.rate_2_in_7d!=null).sort((a,b)=>b.rate_2_in_7d-a.rate_2_in_7d)[0];
+  const countryLowRate = [...countries].filter(r=>r.rate_2_in_7d!=null).sort((a,b)=>a.rate_2_in_7d-b.rate_2_in_7d)[0];
+  const channelTopVolume = [...channels].sort((a,b)=>b.orders_2_in_7d-a.orders_2_in_7d)[0];
+  const channelTopRate = [...channels].filter(r=>r.rate_2_in_7d!=null).sort((a,b)=>b.rate_2_in_7d-a.rate_2_in_7d)[0];
+  const insights = [];
+  if (countryTopVolume) insights.push(["首单规模最大国家", `${monitorLabelCountry(countryTopVolume.country)} 首单 ${monitorFmt(countryTopVolume.first_orders)} 人；可结合二单人数和二单率判断规模是否有效转化。`]);
+  if (countryTopRate) insights.push(["二单率较高国家", `${monitorLabelCountry(countryTopRate.country)} 的 7 日 2 单率为 ${monitorPct(countryTopRate.rate_2_in_7d)}。请同时关注样本量，避免仅按比率判断优劣。`]);
+  if (countryLowRate && countryTopVolume && countryLowRate.country !== countryTopVolume.country) insights.push(["需要关注的国家", `${monitorLabelCountry(countryLowRate.country)} 当前 7 日 2 单率最低（${monitorPct(countryLowRate.rate_2_in_7d)}），建议进一步拆解注册渠道。`]);
+  if (channelTopVolume) insights.push(["二单人数贡献渠道", `${channelTopVolume.channel} 贡献 ${monitorFmt(channelTopVolume.orders_2_in_7d)} 名 7 日 2 单用户，占当前筛选范围二单人数 ${totals.orders_2_in_7d ? monitorPct(channelTopVolume.orders_2_in_7d / totals.orders_2_in_7d * 100) : "—"}。`]);
+  if (channelTopRate) insights.push(["二单率较高渠道", `${channelTopRate.channel} 的 7 日 2 单率为 ${monitorPct(channelTopRate.rate_2_in_7d)}；建议结合首单规模判断是否值得扩大投入。`]);
+  $("monitorInsights").innerHTML = insights.length ? insights.map(x=>`<div class="insight"><div class="insight-title">${escapeHtml(x[0])}</div><p>${escapeHtml(x[1])}</p></div>`).join("") : '<div class="insight">当前筛选范围内没有可用记录，请调整日期或筛选条件。</div>';
+}
+function monitorChart(data) {
+  if (monitorTrendChart) { monitorTrendChart.destroy(); monitorTrendChart = null; }
+  const ctx = $("monitorTrendChart");
+  let labels = [], datasets = [], type = "bar";
+  if (monitorTab === "trend") {
+    const daily = data.daily || []; labels = daily.map(r=>r.date); type = "line";
+    datasets = [
+      {label:"首单人数",data:daily.map(r=>r.first_orders),borderWidth:2,tension:.25},
+      {label:"7 日内 2 单人数",data:daily.map(r=>r.orders_2_in_7d),borderWidth:2,tension:.25}
+    ];
+    $("monitorChartTitle").textContent = "每日首单与 7 日 2 单趋势";
+  } else if (monitorTab === "channels") {
+    const rows = data.by_channel || []; labels = rows.map(r=>r.channel);
+    datasets = [{label:"首单人数",data:rows.map(r=>r.first_orders),borderRadius:5},{label:"7 日内 2 单人数",data:rows.map(r=>r.orders_2_in_7d),borderRadius:5}];
+    $("monitorChartTitle").textContent = "各渠道首单与二单贡献";
+  } else if (monitorTab === "countryChannels") {
+    const rows = (data.by_country_channel || []).slice().sort((a,b)=>b.rate_2_in_7d-a.rate_2_in_7d).slice(0,18);
+    labels = rows.map(r=>`${r.country} · ${r.channel}`);
+    datasets = [{label:"7 日 2 单率（%）",data:rows.map(r=>r.rate_2_in_7d || 0),borderRadius:5}];
+    $("monitorChartTitle").textContent = "国家 × 渠道：7 日 2 单率（前 18）";
+  } else {
+    const rows = data.by_country || []; labels = rows.map(r=>r.country);
+    datasets = [{label:"首单人数",data:rows.map(r=>r.first_orders),borderRadius:5},{label:"7 日内 2 单人数",data:rows.map(r=>r.orders_2_in_7d),borderRadius:5}];
+    $("monitorChartTitle").textContent = monitorTab === "countries" ? "各国家首单与二单人数" : "国家贡献对比";
+  }
+  $("monitorChartHint").textContent = `${data.filters.date_start} 至 ${data.filters.date_end}`;
+  monitorTrendChart = new Chart(ctx, {type, data:{labels,datasets}, options:{responsive:true,maintainAspectRatio:false,interaction:{mode:"index",intersect:false},plugins:{legend:{position:"bottom"}},scales:{y:{beginAtZero:true}}}});
+}
+function monitorRenderTable(data) {
+  let rows = [], columns = [];
+  if (monitorTab === "channels") {
+    rows = [...(data.by_channel || [])].sort((a,b)=>b.orders_2_in_7d-a.orders_2_in_7d);
+    columns = [["channel","渠道"],["first_orders","首单人数"],["orders_2_in_7d","7 日内 2 单人数"],["rate_2_in_7d","7 日 2 单率"],["orders_3_in_7d","7 日内 3 单人数"],["rate_3_in_7d","7 日 3 单率"],["orders_3_in_15d","15 日内 3 单人数"],["rate_3_in_15d","15 日 3 单率"]];
+    $("monitorTableTitle").textContent = "渠道表现排行";
+  } else if (monitorTab === "countryChannels") {
+    rows = [...(data.by_country_channel || [])].sort((a,b)=>(b.first_orders||0)-(a.first_orders||0));
+    columns = [["country","国家"],["channel","渠道"],["first_orders","首单人数"],["orders_2_in_7d","7 日内 2 单人数"],["rate_2_in_7d","7 日 2 单率"],["orders_3_in_7d","7 日内 3 单人数"],["rate_3_in_7d","7 日 3 单率"],["orders_3_in_15d","15 日内 3 单人数"],["rate_3_in_15d","15 日 3 单率"]];
+    $("monitorTableTitle").textContent = "国家 × 渠道明细";
+  } else if (monitorTab === "trend") {
+    rows = data.daily || [];
+    columns = [["date","日期"],["first_orders","首单人数"],["orders_2_in_7d","7 日内 2 单人数"],["rate_2_in_7d","7 日 2 单率"],["orders_3_in_7d","7 日内 3 单人数"],["rate_3_in_7d","7 日 3 单率"],["orders_3_in_15d","15 日内 3 单人数"],["rate_3_in_15d","15 日 3 单率"]];
+    $("monitorTableTitle").textContent = "按日趋势明细";
+  } else {
+    rows = [...(data.by_country || [])].sort((a,b)=>b.first_orders-a.first_orders);
+    columns = [["country","国家"],["first_orders","首单人数"],["orders_2_in_7d","7 日内 2 单人数"],["rate_2_in_7d","7 日 2 单率"],["orders_3_in_7d","7 日内 3 单人数"],["rate_3_in_7d","7 日 3 单率"],["orders_3_in_15d","15 日内 3 单人数"],["rate_3_in_15d","15 日 3 单率"]];
+    $("monitorTableTitle").textContent = "国家表现排行";
+  }
+  $("monitorTableHint").textContent = `${rows.length} 条记录 · 真实数据`;
+  if (!rows.length) { $("monitorTable").innerHTML='<div class="monitor-empty">当前筛选条件下没有记录。</div>'; return; }
+  const rateKeys = new Set(["rate_2_in_7d","rate_3_in_7d","rate_3_in_15d"]);
+  $("monitorTable").innerHTML = `<table><thead><tr>${columns.map(c=>`<th>${c[1]}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${columns.map(c=>{const v=r[c[0]];let shown=rateKeys.has(c[0])?monitorPct(v):(["first_orders","orders_2_in_7d","orders_3_in_7d","orders_3_in_15d"].includes(c[0])?monitorFmt(v):(c[0]==="country"?monitorLabelCountry(v):String(v??"—")));return `<td>${escapeHtml(shown)}</td>`;}).join("")}</tr>`).join("")}</tbody></table>`;
+}
+async function renderMonitor() {
+  document.querySelectorAll("[data-monitor-tab]").forEach(b=>b.classList.toggle("active",b.dataset.monitorTab===monitorTab));
+  if (!monitorLoaded) {
+    $("monitorKpis").innerHTML='<div class="empty">请上传真实复购数据，或连接已配置的数据集。</div>';
+    $("monitorInsights").innerHTML='<div class="insight">加载数据后可按日期、国家和注册渠道筛选，查看整体及分区域表现。</div>';
+    return;
+  }
+  const start = $("monitorStart").value, end = $("monitorEnd").value;
+  if (start && end && start > end) {
+    $("monitorInsights").innerHTML='<div class="insight"><div class="insight-title">日期范围不正确</div><p>开始日期不能晚于结束日期。</p></div>';
+    return;
+  }
+  try {
+    const data = await api("/api/monitor/repurchase?" + monitorSelectedParams());
+    monitorKpis(data.totals || {});
+    monitorInsights(data);
+    monitorChart(data);
+    monitorRenderTable(data);
+    $("monitorUpdated").textContent = `真实数据 · ${data.filename} · ${data.filters.date_start} 至 ${data.filters.date_end} · ${data.row_count} 个日期-国家-渠道组合`;
+    $("monitorSourceBadge").textContent = data.source?.label || "真实数据源已加载";
+  } catch (e) {
+    $("monitorUpdated").textContent = e.message;
+    $("monitorKpis").innerHTML='<div class="empty">无法读取数据，请检查数据源连接或重新加载。</div>';
+  }
+}
+document.querySelectorAll("[data-monitor-tab]").forEach(b=>b.addEventListener("click",()=>{monitorTab=b.dataset.monitorTab;renderMonitor();}));
+$("monitorFile").addEventListener("change", async e=>{const file=e.target.files && e.target.files[0];if(file) await monitorUpload(file);e.target.value="";});
+$("monitorConnect").addEventListener("click", async ()=>{
+  const btn = $("monitorConnect");
+  btn.disabled = true; btn.textContent = "正在连接…";
+  try {
+    const info = await api("/api/monitor/connect", {method:"POST"});
+    monitorLoaded = true;
+    monitorAvailable = {countries:info.countries || [], channels:info.channels || []};
+    $("monitorStart").min = info.date_min; $("monitorStart").max = info.date_max; $("monitorStart").value = info.date_min;
+    $("monitorEnd").min = info.date_min; $("monitorEnd").max = info.date_max; $("monitorEnd").value = info.date_max;
+    monitorSetOptions("monitorCountry", monitorAvailable.countries, monitorLabelCountry, "全部国家");
+    monitorSetOptions("monitorChannel", monitorAvailable.channels, null, "全部渠道");
+    $("monitorSourceBadge").textContent = info.source?.label || "数据集已连接";
+    $("monitorUpdated").textContent = `已连接数据集 · ${info.date_min} 至 ${info.date_max} · ${info.rows} 个日期-国家-渠道组合`;
+    await renderMonitor();
+  } catch (e) {
+    $("monitorUpdated").textContent = "数据集连接未成功";
+    $("monitorInsights").innerHTML = `<div class="insight"><div class="insight-title">尚未连接数据集</div><p>${escapeHtml(e.message)}</p></div>`;
+    try { const st = await api("/api/monitor/source"); $("monitorSourceBadge").textContent = st.database_configured ? "已配置，待连接" : "未配置数据库连接"; } catch (_) {}
+  } finally { btn.disabled = false; btn.textContent = "连接已配置的数据集"; }
+});
+async function loadMonitorSourceStatus(){
+  try { const st = await api("/api/monitor/source"); const source = st.active_source || {}; $("monitorSourceBadge").textContent = source.connected ? source.label : (st.database_configured ? "数据库已配置，待连接" : "当前可用：上传文件"); }
+  catch (_) { $("monitorSourceBadge").textContent = "数据源状态暂不可用"; }
+}
+loadMonitorSourceStatus();
+$("monitorApply").addEventListener("click",()=>renderMonitor());
+$("monitorRefresh").addEventListener("click",()=>renderMonitor());
+$("monitorCountry").addEventListener("change",()=>renderMonitor());
+$("monitorChannel").addEventListener("change",()=>renderMonitor());
+
+
+init();
+</script>
+</body></html>
